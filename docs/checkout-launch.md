@@ -1,5 +1,11 @@
 # Pickup-only MVP: release gate and runbook
 
+## November 29 launch preparation
+
+Owner authorized launch on November 29. Before publishing, the production database was inspected read-only: all nine checkout tables and the unique payment identity index exist, approved stock matches the allocation, and there are zero orders and reversals. The platform tracker still reported the six migrations pending despite the prior manual bootstrap. The original SQL files are retained byte-for-byte in `database/migrations/` under Netlify's documented manual migration workflow; future schema changes require explicit application and verification before publishing. Do not reset the database or automatically replay these files.
+
+Production payment sessions require `CHECKOUT_MODE=production`, `CHECKOUT_PAYMENTS_ENABLED=true`, and a verified live USD merchant. Keep the payment switch off until the deployed production webhook, staff sign-in, and database are verified. Production email dispatch requires `EMAIL_DELIVERY_ENABLED=true`. Rollback is the previous published deploy; keep the database and reconcile any in-flight payments.
+
 Updated November 24, 2026. This document supersedes earlier staging checklists.
 
 **Production is NOT authorized until the owner says “go”.** The current implementation hard-blocks production payment creation. Do not merge this branch or publish its deploy as production. The runnable MVP is the sandbox preview in draft PR #17.

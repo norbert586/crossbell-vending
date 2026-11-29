@@ -3,7 +3,7 @@ import buildContext from '../../server/checkout/build-context.mjs';
 import { getDatabase } from '@netlify/database';
 import { CheckoutError, fail, policyFromEnv, quote } from '../../server/checkout/core.mjs';
 import { createOrder } from '../../server/checkout/service.mjs';
-import { gateway } from '../../server/checkout/gateway.mjs';
+import { gateway, verifyMerchant } from '../../server/checkout/gateway.mjs';
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 export default async request => {
   try {
@@ -17,9 +17,14 @@ export default async request => {
       const {rows}=await getDatabase().pool.query('SELECT result FROM checkout_validation_runs WHERE deploy_id=$1',[`payment-${env.DEPLOY_ID}`]);
       return rows[0]?.result?.status==='passed'&&rows[0]?.result?.webhookDeliveryVerified===true;
     };
+    const paymentsReady=async()=>{
+      if(policy.mode!=='production')return sandboxReady();
+      if(env.CONTEXT!=='production'||env.CHECKOUT_PAYMENTS_ENABLED!=='true')return false;
+      try{await verifyMerchant(env);return true;}catch{return false;}
+    };
     const url = new URL(request.url);
     if (request.method === 'GET' && url.searchParams.get('action') === 'config') {
-      return json({ mode: policy.mode || 'sandbox', policy, available: await store.availability(),paymentsEnabled:await sandboxReady() });
+      return json({ mode: policy.mode || 'sandbox', policy, available: await store.availability(),paymentsEnabled:await paymentsReady() });
     }
     if (request.method === 'GET' && url.searchParams.get('action') === 'status') {
       const id = url.searchParams.get('id');
@@ -37,8 +42,8 @@ export default async request => {
     let input; try { input = JSON.parse(raw); } catch { fail('Invalid JSON.'); }
     if (input.action === 'quote') return json(quote(input, policy));
     if (input.action !== 'create') fail('Unknown checkout action.');
-    // Production remains hard-blocked. Preview opens only after this deploy passes sandbox validation.
-    if(!await sandboxReady())fail('Checkout payments are paused pending verification.',503);
+    // Production requires an explicit enable flag and a verified live USD merchant.
+    if(!await paymentsReady())fail('Checkout payments are paused pending verification.',503);
     const session = await createOrder(input, request.headers.get('Idempotency-Key'), policy, store, (name, payload) => gateway(name, payload, env), origin);
     return json(session);
   } catch (error) {
