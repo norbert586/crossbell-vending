@@ -17,7 +17,7 @@ export default async request=>{
   const available=await databaseStore(db,catalogue,scope).availability();
   const {rows:events}=await db.pool.query('SELECT kind,audience,status,count(*)::int AS count FROM checkout_admin_events WHERE scope=$1 GROUP BY kind,audience,status',[scope]);
   const {rows:audit}=await db.pool.query('SELECT actor,action,subject,detail,created_at FROM checkout_admin_audit WHERE scope=$1 ORDER BY id DESC LIMIT 50',[scope]);
-  return json({email:session.email,csrf:session.csrf,scope,orders,available,products:catalogue.products,events,audit,emailDelivery:'Pending sender connection; queued notifications are not sent.',inventorySync:scope==='production'&&env.INVENTORY_SYNC_ENABLED==='true'});
+  return json({email:session.email,csrf:session.csrf,scope,orders,available,products:catalogue.products,events,audit,emailDelivery:scope==='production'&&env.EMAIL_DELIVERY_ENABLED==='true'&&env.RESEND_API_KEY?'Email delivery enabled; sending or review entries require staff follow-up.':'Email delivery disabled; queued notifications are not sent.',inventorySync:scope==='production'&&env.INVENTORY_SYNC_ENABLED==='true'});
  }
  if(request.method!=='POST')return json({error:'Method not allowed.'},405);
  assertMutation(request,env,session);

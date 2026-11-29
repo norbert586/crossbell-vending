@@ -15,6 +15,8 @@ Manual payment reconciliation fetches provider transaction details and accepts o
 
 ## Notifications and reminders
 Ready, shipped, cancellation, reversal, day-12 pickup reminder and day-14 internal alert templates/queue are implemented. Hold age starts at payment confirmation. Day 12 is an implementation default for the approved pre-expiry reminder. No automatic cancellation or refund. Sender delivery is pending the deferred email connection; UI clearly labels events queued, not sent. Order confirmations retain the existing payment outbox. All sends must later use contact@crossbellvending.com.
+
+Resend transport is staged. The scheduled worker requires production context, a securely stored `RESEND_API_KEY`, and `EMAIL_DELIVERY_ENABLED=true`. Preview jobs are never sent. Staff should reconcile `sending` or `review` records against the provider before retrying; the worker automatically retries explicit rate-limit rejections only. Provider acceptance is not proof of inbox delivery. No production deployment or automatic sending is authorized until the launch gate is released.
 Hourly scheduled function is gated by production context plus `ORDER_MAINTENANCE_ENABLED=true`. Preview schedules do not run; authenticated manual reminder check is available. Notifications still require a delivery worker before launch.
 
 ## Inventory 2.0
