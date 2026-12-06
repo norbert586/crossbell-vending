@@ -21,7 +21,7 @@ export function quote(input, policy) {
   if (!input || !Array.isArray(input.items) || !input.items.length || input.items.length > 20) fail('Choose at least one item.');
   if (!['pickup', 'shipping'].includes(input.fulfillment)) fail('Choose pickup or shipping.');
   if (policy.shippingEnabled === false && input.fulfillment !== 'pickup') fail('UPS shipping is coming soon. Choose free pickup.');
-  if (policy.pickupLocations && !Object.hasOwn(policy.pickupLocations, input.pickupLocation || '')) fail('Choose a pickup location.');
+  if (input.fulfillment === 'pickup' && policy.pickupLocations && !Object.hasOwn(policy.pickupLocations, input.pickupLocation || '')) fail('Choose a pickup location.');
   const seen = new Set();
   const items = input.items.map(item => {
     if (!item || typeof item.sku !== 'string' || seen.has(item.sku)) fail('Invalid or duplicate product.');
@@ -32,11 +32,11 @@ export function quote(input, policy) {
     return { sku: item.sku, name: product.name, quantity: item.quantity, unitCents: product.priceCents, totalCents: product.priceCents * item.quantity };
   });
   const subtotalCents = items.reduce((sum, item) => sum + item.totalCents, 0);
-  const shippingCents = input.fulfillment === 'shipping' ? policy.shippingCents : 0;
+  const shippingCents = input.fulfillment === 'shipping' && subtotalCents < (policy.freeShippingThresholdCents ?? Infinity) ? policy.shippingCents : 0;
   const taxCents = Math.round((subtotalCents + (policy.shippingTaxable ? shippingCents : 0)) * policy.taxBps / 10000);
   const totalCents = subtotalCents + shippingCents + taxCents;
   if (!Number.isSafeInteger(totalCents) || totalCents > 100000) fail('This order exceeds the checkout limit.');
-  return { items, ...(policy.pickupLocations ? { pickupLocation: input.pickupLocation, pickupDetails: policy.pickupLocations[input.pickupLocation] } : {}), fulfillment: input.fulfillment, subtotalCents, shippingCents, taxCents, totalCents, currency: 'USD' };
+  return { items, ...(input.fulfillment === 'pickup' && policy.pickupLocations ? { pickupLocation: input.pickupLocation, pickupDetails: policy.pickupLocations[input.pickupLocation] } : {}), fulfillment: input.fulfillment, subtotalCents, shippingCents, taxCents, totalCents, currency: 'USD' };
 }
 export function customer(input) {
   const text = (value, max) => typeof value === 'string' && value.trim().length <= max ? value.trim() : '';
@@ -48,7 +48,7 @@ export function customer(input) {
     const a = input.address || {};
     address = { line1: text(a.line1, 60), city: text(a.city, 40), state: text(a.state, 2).toUpperCase(), zip: text(a.zip, 10) };
     // This initial sandbox release supports Michigan addresses only. Expand only with an approved tax policy.
-    if (!address.line1 || !address.city || address.state !== 'MI' || !/^\d{5}(-\d{4})?$/.test(address.zip)) fail('For this sandbox, use a complete Michigan shipping address.');
+    if (!address.line1 || !address.city || address.state !== 'MI' || !/^\d{5}(-\d{4})?$/.test(address.zip)) fail('Enter a complete Michigan shipping address.');
   }
   return { name, email, ...(address ? { address } : {}) };
 }
