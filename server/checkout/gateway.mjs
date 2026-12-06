@@ -48,7 +48,7 @@ export function hostedRequest(order, origin) {
   };
   const transactionRequest = {
     transactionType: 'authCaptureTransaction', amount: (order.quote.totalCents / 100).toFixed(2),
-    order: { invoiceNumber: order.id, description: order.mode === 'production' ? `Crossbell pickup: ${order.quote.pickupLocation}` : 'Crossbell sandbox checkout' },
+    order: { invoiceNumber: order.id, description: order.mode === 'production' ? (order.quote.fulfillment === 'shipping' ? 'Crossbell ground shipping' : `Crossbell pickup: ${order.quote.pickupLocation}`) : 'Crossbell sandbox checkout' },
     customer: { email: order.customer.email },
     transactionSettings: { setting: [{ settingName: 'duplicateWindow', settingValue: '120' }] }
   };

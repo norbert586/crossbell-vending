@@ -12,15 +12,21 @@ import '@fontsource/ibm-plex-mono/400.css';
   <header><a class="brand" href="/" aria-label="Crossbell home"><img src="/brand/crossbell-crest.svg" alt=""/><span>CROSSBELL<small>THE COLLECTOR'S CORNER</small></span></a><span class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg> Your next great find.</span></header>
   <main>
     <a href="/product-catalogue/" class="back">← Back to the collection</a>
-    <div class="intro"><div><p class="eyebrow">CROSSBELL VENDING</p><h1>Checkout</h1><p class="subtitle">Choose your cards and a free pickup location.</p></div><div class="steps"><span class="active">01 <b>Details</b></span><i></i><span>02 <b>Payment</b></span><i></i><span>03 <b>Confirmation</b></span></div></div>
+    <div class="intro"><div><p class="eyebrow">CROSSBELL VENDING</p><h1>Checkout</h1><p class="subtitle">Choose free local pickup or Michigan ground shipping.</p></div><div class="steps"><span class="active">01 <b>Details</b></span><i></i><span>02 <b>Payment</b></span><i></i><span>03 <b>Confirmation</b></span></div></div>
     <div class="layout">
       <form id="checkout-form">
         <section class="card"><div class="section-title"><span class="number">01</span><h2>Your details</h2><span class="optional">No account needed</span></div><div class="fields"><label>Full name<input name="name" autocomplete="name" placeholder="Your full name" required maxlength="100"/></label><label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"/></label></div><p class="hint">The email you’d like to use for your order.</p></section>
-        <section class="card"><div class="section-title"><span class="number">02</span><h2>Free local pickup</h2></div>
+        <section class="card"><div class="section-title"><span class="number">02</span><h2>Delivery method</h2></div>
+        <div class="fields"><label class="full">Receive your order<select name="fulfillment"><option value="pickup">Free local pickup</option><option value="shipping">Michigan ground shipping · $9, free on $30 or more before tax</option></select></label></div>
+        <div id="pickup-fields">
         <div class="fields"><label class="full">Pickup location<select name="pickupLocation" required><option value="christopher">8891 Christopher St, Washington, MI 48094 — outside business hours</option><option value="uwm">United Wholesale Mortgage campus parking lot — during business hours</option></select></label></div>
-        <input type="hidden" name="fulfillment" value="pickup"/>
-        <p class="hint">Contact Crossbell at <a href="tel:+15869071861">586-907-1861</a> to coordinate your pickup time and meeting point. Bring your order number.</p>
-        <div class="location"><div><strong>Ground shipping — rates being finalized</strong><p>Orders are currently available for free local pickup only. Once shipping opens, orders ship within 3 business days; carrier transit time is additional.</p></div></div>
+        <p class="hint">Call 586-907-1861 to coordinate pickup. Bring your order number.</p></div>
+        <div id="ship-fields" hidden><div class="fields address">
+          <label class="full">Street address, including apartment or suite<input name="line1" autocomplete="shipping street-address" maxlength="60" required disabled/></label>
+          <label>City<input name="city" autocomplete="shipping address-level2" maxlength="40" required disabled/></label>
+          <label>State<select name="state" disabled><option value="MI">Michigan</option></select></label>
+          <label>ZIP code<input name="zip" autocomplete="shipping postal-code" pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10" required disabled/></label>
+        </div><p class="hint">Ships within 3 business days. Allow additional time for delivery.</p></div>
         </section>
         <section class="payment-note"><span class="number">03</span><div><h2>A secure finish</h2><p>Continue to Authorize.net to enter payment details.<br/>Card details stay with the payment provider.</p><div class="cards"><b>VISA</b><b>mastercard</b><b>AMEX</b><b>DISCOVER</b></div></div><span class="lock">↗</span></section>
   <OrderPolicy />
@@ -30,8 +36,8 @@ import '@fontsource/ibm-plex-mono/400.css';
       </form>
       <aside><div class="summary"><div class="summary-heading"><h2>Your collection</h2><span id="item-count">0 ITEMS</span></div>
       <div id="cart-products"><p class="hint">Loading available products…</p></div>
-      <div class="totals"><div><span>Items subtotal</span><strong id="subtotal">—</strong></div><div><span>Local pickup</span><span>Free</span></div><div><span>Michigan sales tax (6%)</span><strong id="tax">—</strong></div></div><div class="total"><div><span>Total</span><small>USD · including tax</small></div><strong id="total">—</strong></div>
-      <button form="checkout-form" type="submit" class="pay-button" id="pay" disabled>Continue to payment →</button><p class="button-note">Secure payment through Authorize.net.</p><div class="review-note">Contact Crossbell to arrange pickup. Keep your order number for collection.</div></div>
+      <div class="totals"><div><span>Items subtotal</span><strong id="subtotal">—</strong></div><div><span id="delivery-label">Local pickup</span><span id="delivery-cost">Free</span></div><div><span>Michigan sales tax (6%)</span><strong id="tax">—</strong></div></div><div class="total"><div><span>Total</span><small>USD · including tax</small></div><strong id="total">—</strong></div>
+      <button form="checkout-form" type="submit" class="pay-button" id="pay" disabled>Continue to payment →</button><p class="button-note">Secure payment through Authorize.net.</p><div class="review-note">Keep your order number for reference.</div></div>
       <div class="local-story"><span>✦</span><div><strong>Small business. Big collector energy.</strong><p>Thank you for supporting Crossbell Vending<br/>and our local Michigan community.</p></div></div></aside>
     </div>
     <footer><span>© Crossbell Vending</span><nav><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Need a hand? ↗</a></nav></footer>
@@ -50,13 +56,21 @@ let checkingStatus=false;
 const money=(cents:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(cents/100);
 let mode='',policy:any=null,requestKey=crypto.randomUUID(),creating=false,quoteVersion=0,quoted=false,paymentsEnabled=false;
 const selected=new Map<string,number>();
-function payload(){const data=new FormData(form);return {items:[...selected].filter(([,quantity])=>quantity>0).map(([sku,quantity])=>({sku,quantity})),fulfillment:'pickup',pickupLocation:data.get('pickupLocation'),name:data.get('name'),email:data.get('email')};}
+function payload(){const data=new FormData(form);return {items:[...selected].filter(([,quantity])=>quantity>0).map(([sku,quantity])=>({sku,quantity})),fulfillment:data.get('fulfillment'),pickupLocation:data.get('pickupLocation'),address:Object.fromEntries(['line1','city','state','zip'].map(key=>[key,data.get(key)])),name:data.get('name'),email:data.get('email')};}
 async function api(body:any){const response=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':requestKey},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Checkout is unavailable.');return result;}
 async function updateQuote(){
  const version=++quoteVersion;quoted=false;pay.disabled=true;
+ const shipping=form.querySelector<HTMLSelectElement>('[name=fulfillment]')!.value==='shipping';
+ for(const [id,active] of [['ship-fields',shipping],['pickup-fields',!shipping]] as const){
+   const group=document.getElementById(id)!;group.hidden=!active;
+   group.querySelectorAll<HTMLInputElement|HTMLSelectElement>('input, select').forEach(field=>field.disabled=!active);
+ }
+ document.querySelector('#delivery-label')!.textContent=shipping?'Ground shipping':'Local pickup';
+ document.querySelector('#delivery-cost')!.textContent=shipping?'—':'Free';
  const items=payload().items;document.querySelector('#item-count')!.textContent=items.reduce((n,i)=>n+i.quantity,0)+' ITEMS';
  if(!items.length){for(const id of ['subtotal','tax','total'])document.querySelector('#'+id)!.textContent=money(0);return;}
  try{const q=await api({...payload(),action:'quote'});if(version!==quoteVersion)return;
+ document.querySelector('#delivery-cost')!.textContent=q.shippingCents?money(q.shippingCents):'Free';
  document.querySelector('#subtotal')!.textContent=money(q.subtotalCents);document.querySelector('#tax')!.textContent=money(q.taxCents);document.querySelector('#total')!.textContent=money(q.totalCents);quoted=true;pay.disabled=creating||!paymentsEnabled;status(paymentsEnabled?'':'Payments are paused pending verification.');
  }catch(error){if(version===quoteVersion)status((error as Error).message);}
 }
@@ -76,7 +90,7 @@ async function checkReturnedOrder(){
  if(checkingStatus)return;
  if(!new URLSearchParams(location.search).has('returned')&&!new URLSearchParams(location.search).has('cancelled'))return;
  document.querySelector('h1')!.textContent='Order status';
- document.querySelector('.subtitle')!.textContent='Your payment status and pickup details.';
+ document.querySelector('.subtitle')!.textContent='Your payment status and order details.';
  document.querySelector<HTMLElement>('aside')!.hidden=true;
  document.querySelector<HTMLElement>('.steps')!.hidden=true;
  for(const child of Array.from(form.children) as HTMLElement[]){if(!['status','check-status'].includes(child.id))child.hidden=true;}
@@ -88,7 +102,7 @@ async function checkReturnedOrder(){
  try{
  for(let i=0;i<20;i++){
  try{const response=await fetch('/api/checkout?action=status&id='+encodeURIComponent(saved.id),{headers:{Authorization:'Bearer '+saved.accessToken},signal:AbortSignal.timeout(12000)});if(!response.ok)throw new Error();const order=await response.json();
- if(order.status==='paid'){status('Payment confirmed. Order '+saved.id+'. Total '+money(order.totalCents)+' (includes Michigan tax '+money(order.taxCents)+'). Free pickup: '+(order.pickupDetails?.address||'')+' — '+(order.pickupDetails?.hours||'')+'. Contact 586-907-1861 to arrange pickup. Save this confirmation.');checkStatus.hidden=true;return;}
+ if(order.status==='paid'){status('Payment confirmed. Order '+saved.id+'. Total '+money(order.totalCents)+' (includes Michigan tax '+money(order.taxCents)+'). '+(order.fulfillment==='shipping'?'Ground shipping. Orders ship within 3 business days.':'Free pickup: '+(order.pickupDetails?.address||'')+' — '+(order.pickupDetails?.hours||'')+'. Contact 586-907-1861 to arrange pickup.')+' Save this confirmation.');checkStatus.hidden=true;return;}
  if(order.status==='reversed'){status('Order '+saved.id+' has been voided or refunded. Do not collect this order. Contact Crossbell with any questions.');checkStatus.hidden=true;return;}
  if(['expired','session_rejected'].includes(order.status)){status('Order '+saved.id+' is no longer active. If you submitted a payment, contact Crossbell before paying again.');checkStatus.hidden=true;return;}
  status('Order '+saved.id+' is awaiting payment verification. Please do not pay again.');
