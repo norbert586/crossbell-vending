@@ -20,7 +20,7 @@ const {
       <p class="mt-2 text-muted">{subheading}</p>
     </div>
 
-    <div class="grid gap-8 lg:grid-cols-[1fr_320px] lg:items-start">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px] lg:items-start">
       <!-- Primary path: business inquiry -->
       <form
         name="business-inquiry"
@@ -28,7 +28,7 @@ const {
         action="/thanks/"
         data-netlify="true"
         netlify-honeypot="bot-field"
-        class="max-w-[640px] border border-line bg-white p-6 sm:p-10"
+        class="min-w-0 max-w-[640px] border border-line bg-white p-6 sm:p-10"
       >
         <input type="hidden" name="form-name" value="business-inquiry" />
         <p class="hp-field" aria-hidden="true">
@@ -46,7 +46,7 @@ const {
              /machines/, so the lead names the unit they were looking at. -->
         <input type="hidden" name="machine" />
 
-        <div class="mb-5 grid gap-5 sm:grid-cols-2">
+        <div class="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div class="flex flex-col gap-1.5">
             <label for="name" class="text-sm font-semibold">Your name</label>
             <input
@@ -55,7 +55,7 @@ const {
               type="text"
               autocomplete="name"
               required
-              class="border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
+              class="min-w-0 max-w-full border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
             />
           </div>
           <div class="flex flex-col gap-1.5">
@@ -66,11 +66,11 @@ const {
               type="text"
               autocomplete="organization"
               required
-              class="border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
+              class="min-w-0 max-w-full border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
             />
           </div>
         </div>
-        <div class="mb-5 grid gap-5 sm:grid-cols-2">
+        <div class="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div class="flex flex-col gap-1.5">
             <label for="phone" class="text-sm font-semibold">Phone</label>
             <input
@@ -79,7 +79,7 @@ const {
               type="tel"
               autocomplete="tel"
               required
-              class="border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
+              class="min-w-0 max-w-full border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
             />
           </div>
           <div class="flex flex-col gap-1.5">
@@ -87,7 +87,7 @@ const {
             <select
               id="loctype"
               name="location_type"
-              class="border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
+              class="min-w-0 max-w-full border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
             >
               {site.locationTypes.map((t) => <option>{t.label}</option>)}
               <option>Bowling center or roller rink</option>
@@ -102,7 +102,7 @@ const {
           <select
             id="service-interest"
             name="service_interest"
-            class="border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
+            class="min-w-0 max-w-full border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
           >
             <option value="recommendation">Not sure yet, recommend one</option>
             <option value="smart-cooler">Smart cooler vending</option>
@@ -117,7 +117,7 @@ const {
             id="message"
             name="message"
             rows="4"
-            class="border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
+            class="min-w-0 max-w-full border border-line bg-paper px-3 py-2.5 text-[1.0625rem] focus:border-indigo focus:outline-2 focus:outline-indigo focus:outline-offset-1"
           ></textarea>
         </div>
         <button
@@ -130,7 +130,7 @@ const {
       </form>
 
       <!-- Secondary path: feedback from an existing location -->
-      <details id="feedback" class="border border-line bg-paper p-5 lg:sticky lg:top-24">
+      <details id="feedback" class="min-w-0 max-w-full border border-line bg-paper p-5 lg:sticky lg:top-24">
         <summary class="cursor-pointer text-sm font-semibold text-ink">
           Already have a Crossbell cooler at your location?
         </summary>

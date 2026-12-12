@@ -5,7 +5,7 @@ export const site = {
   legalName: "Crossbell Vending LLC",
   phone: "586-907-1861",
   phoneTel: "+15869071861",
-  email: "crossbellvending@gmail.com",
+  email: "contact@crossbellvending.com",
   url: "https://crossbellvending.com",
   domain: "crossbellvending.com",
   description:
