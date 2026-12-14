@@ -8,4 +8,4 @@ export default async()=>{
  const db=getDatabase();await reminders(db,'production');
  if(env.INVENTORY_SYNC_ENABLED==='true')await syncInventory(db,'production',env);
 };
-export const config={schedule:'0 * * * *'};
+export const config={schedule:'0 */6 * * *'};

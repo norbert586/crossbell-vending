@@ -6,4 +6,4 @@ export default async()=>{
  if(env.CONTEXT!=='production'||env.EMAIL_DELIVERY_ENABLED!=='true')return;
  await deliverQueued(getDatabase(),env);
 };
-export const config={schedule:'*/5 * * * *'};
+export const config={schedule:'2 */3 * * *'};

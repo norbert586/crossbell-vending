@@ -8,7 +8,8 @@ import {staff,environment,assertMutation} from '../../server/admin/auth.mjs';
 import {listOrders,updateOrder,stockAdjustment,reminders} from '../../server/admin/orders.mjs';
 import {headers as exportHeaders,exportRow,csv,syncInventory} from '../../server/admin/export.mjs';
 const json=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
-export default async request=>{
+import {triggerEmailDelivery} from '../../server/checkout/email-trigger.mjs';
+export default async (request,functionContext)=>{
  try{
  const env={...process.env,...context};const session=staff(request,env);const {scope}=environment(env);const db=getDatabase();
  if(request.method==='GET'){
@@ -26,6 +27,7 @@ export default async request=>{
  else if(input.action==='reminders')await reminders(db,scope);
  else if(input.action==='sync')return json(await syncInventory(db,scope,env));
  else await updateOrder(db,scope,session.email,input,(name,payload)=>gateway(name,payload,env));
+ if(scope==='production'&&input.action!=='stock')triggerEmailDelivery(functionContext,()=>db,env);
  return json({ok:true});
  }catch(e){return json({error:e instanceof CheckoutError?e.message:'Order management is temporarily unavailable.'},e instanceof CheckoutError?e.status:503);}
 };
