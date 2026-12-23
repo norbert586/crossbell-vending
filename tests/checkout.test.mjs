@@ -101,11 +101,18 @@ test('hosted payment request uses server total, invoice and card-only settings',
 const catalogue=(await import('../server/checkout/production-catalogue.json',{with:{type:'json'}})).default;
 const livePolicy={...catalogue,mode:'production'};
 const liveInput={...input,pickupLocation:'christopher'};
-test('production has approved five prices and pickup only',()=>{
+test('production has approved prices and fulfillment rates',()=>{
  const env={CONTEXT:'production',CHECKOUT_MODE:'production',AUTHNET_API_LOGIN_ID:'test',AUTHNET_TRANSACTION_KEY:'test',AUTHNET_SIGNATURE_KEY:'a'.repeat(128)};
  const p=policyFromEnv(env);assert.equal(p.products['celebration-pack'].priceCents,1099);
  assert.equal(p.products['prismatic-evolutions-pack'].initialStock,10);
- assert.throws(()=>quote({...liveInput,fulfillment:'shipping'},p));
+ for (const [priceCents, expected] of [[2999,900],[3000,0],[3001,0]]) {
+   const products={test:{name:'Test',priceCents,maxQuantity:1}};
+   const cart={items:[{sku:'test',quantity:1}],fulfillment:'shipping'};
+   const result=quote(cart,{...p,products});
+   assert.equal(result.shippingCents,expected);
+   assert.equal(result.pickupDetails,undefined);
+ }
+ for(const pickupLocation of Object.keys(p.pickupLocations)) assert.equal(quote({...liveInput,pickupLocation},p).shippingCents,0);
  assert.throws(()=>quote({...liveInput,pickupLocation:'unknown'},p));
  assert.equal(quote(liveInput,p).totalCents,2330);
  assert.throws(()=>policyFromEnv({...env,CONTEXT:'deploy-preview'}));

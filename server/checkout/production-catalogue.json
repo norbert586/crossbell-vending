@@ -48,10 +48,11 @@
       "saleEnabled": true
     }
   },
-  "shippingCents": 0,
+  "shippingCents": 900,
+  "freeShippingThresholdCents": 3000,
   "taxBps": 600,
   "shippingTaxable": false,
-  "shippingEnabled": false,
+  "shippingEnabled": true,
   "pickupLocations": {
     "christopher": {
       "name": "Washington pickup",
@@ -66,7 +67,7 @@
   },
   "pickupInstructions": "Contact Crossbell at 586-907-1861 to coordinate a pickup time and meeting point. Bring your order number.",
   "shippingPlan": {
-    "mode": "live-carrier-rates",
+    "mode": "flat-rate",
     "origin": {
       "street1": "13023 Azure Dr",
       "city": "Shelby Township",
@@ -74,16 +75,14 @@
       "zip": "48315",
       "country": "US"
     },
-    "coverage": "contiguous-48-states",
+    "coverage": "Michigan",
     "addressTypes": [
       "residential-street",
       "business-street"
     ],
     "serviceClass": "ground",
-    "sortBy": "total-price",
-    "highlightLowest": true,
     "pickupCents": 0,
-    "status": "parcel estimates prepared; rate service not connected",
+    "status": "flat shipping with merchandise subtotal threshold",
     "handlingBusinessDays": 3,
     "handlingDescription": "Ships within 3 business days. Carrier transit time is additional."
   },
