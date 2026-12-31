@@ -33,6 +33,16 @@ const services = [
     </figure>
   </section>
 
+  <section class="outreach" aria-labelledby="outreach-heading">
+    <div class="cb-shell outreach__inner">
+      <div>
+        <h2 id="outreach-heading">Hello, St. Clair County.</h2>
+        <p>We’re expanding our outreach to Marysville and Port Huron. Interested in a smart cooler, market or trading-card machine at your business?</p>
+      </div>
+      <a class="cb-text-link" href="/contact/">Request a site visit <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </section>
+
   <section id="services" class="home-services cb-shell cb-section" aria-labelledby="services-heading">
     <div>
       <span id="machine" class="cb-anchor" aria-hidden="true"></span>
@@ -81,6 +91,14 @@ const services = [
 </Layout>
 
 <style>
+  .outreach { background: var(--color-lavender-tint); }
+  .outreach__inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 2rem; }
+  .outreach h2 { color: var(--color-indigo); font: 600 clamp(2rem, 3vw, 2.6rem)/1.1 var(--font-display); }
+  .outreach p { max-width: 64ch; margin-top: .6rem; color: var(--color-muted); line-height: 1.6; }
+  .outreach a { flex-shrink: 0; }
+  @media (max-width: 760px) {
+    .outreach__inner { flex-direction: column; align-items: flex-start; gap: .65rem; }
+  }
   .home-hero { display: grid; grid-template-columns: 1.12fr .88fr; background: var(--color-indigo); color: var(--color-paper); }
   .home-hero__copy { padding: 5rem 3rem 4rem max(2rem, calc((100vw - 1120px) / 2 + 2rem)); align-self: center; }
   .home-hero h1 { font-size: clamp(3rem, 5.7vw, 5.65rem); line-height: .97; font-weight: 700; letter-spacing: -.02em; }
